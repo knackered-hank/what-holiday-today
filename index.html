@@ -221,7 +221,13 @@
           class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold border border-slate-700 bg-slate-900/80 text-slate-200 hover:border-amber-400/60 hover:text-white transition"
           title="開關開獎音效"
         >
-          <span id="soundIcon">🔊</span>
+          <span id="soundIconWrap" class="inline-flex items-center">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+            </svg>
+          </span>
           <span id="soundLabel" class="hidden sm:inline">音效開</span>
         </button>
 
@@ -275,16 +281,25 @@
           <div class="font-mono-num text-[10px] sm:text-xs tracking-[0.25em] text-slate-400 mb-1 uppercase">Day</div>
           <div class="flex items-baseline justify-center gap-1.5">
             <span id="reelDay" class="font-mono-num text-5xl sm:text-7xl font-extrabold text-white tracking-tight leading-none">--</span>
-            <span class="text-lg sm:text-2xl font-bold text-coral-400" style="color: var(--coral);">日</span>
+            <span class="text-lg sm:text-2xl font-bold" style="color: var(--coral);">日</span>
           </div>
         </div>
       </div>
 
-      <!-- 開獎日期副資訊 -->
-      <div class="text-center mt-4 mb-6 min-h-[24px]">
-        <span id="dateSubBadge" class="inline-flex items-center gap-2 text-xs sm:text-sm text-slate-400 font-medium">
-          點擊「隨機開獎」，或自行指定一天揭曉
-        </span>
+      <!-- 農曆日期顯示條 -->
+      <div class="max-w-xl mx-auto mt-4 mb-6">
+        <div
+          id="lunarPlate"
+          class="rounded-2xl border border-slate-700/70 bg-[#0D1321] px-4 py-3 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 transition-all duration-300"
+        >
+          <span class="px-2 py-0.5 rounded-md bg-amber-400/15 border border-amber-400/35 text-amber-300 text-xs font-bold tracking-widest">
+            農曆
+          </span>
+          <span id="lunarDateMain" class="text-sm sm:text-base font-bold text-slate-400 tracking-wide">
+            點擊「隨機開獎」，或指定日期揭曉
+          </span>
+          <span id="lunarDateNote" class="font-mono-num text-[11px] text-slate-500"></span>
+        </div>
       </div>
 
       <!-- 核心操作按鈕區 -->
@@ -294,7 +309,7 @@
           onclick="startRandomDraw()"
           class="btn-draw-primary px-8 py-4 rounded-2xl font-black text-lg sm:text-xl tracking-wide flex items-center justify-center gap-2.5 active:scale-[0.98] transition cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
         >
-          <span>🎰 隨機開獎</span>
+          <span>隨機開獎</span>
           <span class="hidden md:inline-block font-mono-num text-[11px] font-bold px-1.5 py-0.5 rounded bg-black/15 text-slate-950/80">Space</span>
         </button>
 
@@ -307,11 +322,11 @@
         </button>
       </div>
 
-      <!-- 指定日期查獎 + 翻牌模式設定 -->
+      <!-- 指定日期（含農曆換算年份） + 翻牌模式設定 -->
       <div class="mt-6 pt-5 border-t border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-4">
-        <!-- 指定日期 -->
         <div class="flex flex-wrap items-center justify-center gap-2">
           <span class="text-xs font-bold text-slate-400">指定日期：</span>
+          <select id="yearSelect" onchange="onYearChange()" class="dark-select font-mono-num rounded-xl px-2.5 py-1.5 text-sm font-bold cursor-pointer" title="農曆換算年份"></select>
           <select id="monthSelect" onchange="populateDaySelect(parseInt(this.value, 10), parseInt(document.getElementById('daySelect').value, 10))" class="dark-select rounded-xl px-2.5 py-1.5 text-sm font-bold cursor-pointer"></select>
           <select id="daySelect" class="dark-select rounded-xl px-2.5 py-1.5 text-sm font-bold cursor-pointer"></select>
           <button
@@ -323,7 +338,6 @@
           </button>
         </div>
 
-        <!-- 翻牌模式 -->
         <div class="flex items-center gap-1 p-1 rounded-xl bg-slate-900/90 border border-slate-800 text-xs font-bold">
           <button
             id="modeManualBtn"
@@ -410,7 +424,12 @@
     <div class="bg-[#121826] border border-slate-700 rounded-3xl max-w-md w-full overflow-hidden shadow-2xl flex flex-col">
       <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between">
         <h3 class="font-bold text-white text-sm">開獎結果分享圖卡</h3>
-        <button onclick="closeShareModal()" class="w-7 h-7 rounded-full bg-slate-800 hover:bg-slate-700 flex items-center justify-center text-slate-300 text-xs">✕</button>
+        <button onclick="closeShareModal()" class="w-7 h-7 rounded-full bg-slate-800 hover:bg-slate-700 flex items-center justify-center text-slate-300" aria-label="關閉">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
       </div>
       <div class="p-5 bg-[#090C14] flex justify-center">
         <img id="generatedCardPreview" alt="節日開獎圖卡" class="max-h-[55vh] rounded-2xl shadow-lg border border-slate-700" />
@@ -432,6 +451,30 @@
       1: 31, 2: 29, 3: 31, 4: 30, 5: 31, 6: 30,
       7: 31, 8: 31, 9: 30, 10: 31, 11: 30, 12: 31
     };
+
+    const SVG_SOUND_ON = `
+      <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+        <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+        <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+      </svg>`;
+
+    const SVG_SOUND_OFF = `
+      <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+        <line x1="23" y1="9" x2="17" y2="15"></line>
+        <line x1="17" y1="9" x2="23" y2="15"></line>
+      </svg>`;
+
+    const HEAVENLY_STEMS = ["甲", "乙", "丙", "丁", "戊", "己", "庚", "辛", "壬", "癸"];
+    const EARTHLY_BRANCHES = ["子", "丑", "寅", "卯", "辰", "巳", "午", "未", "申", "酉", "戌", "亥"];
+    const ZODIAC_ANIMALS = ["鼠", "牛", "虎", "兔", "龍", "蛇", "馬", "羊", "猴", "雞", "狗", "豬"];
+    const LUNAR_MONTH_NAMES = ["", "正月", "二月", "三月", "四月", "五月", "六月", "七月", "八月", "九月", "十月", "十一月", "十二月"];
+    const LUNAR_MONTH_CHAR_MAP = {
+      "正": 1, "一": 1, "二": 2, "三": 3, "四": 4, "五": 5, "六": 6,
+      "七": 7, "八": 8, "九": 9, "十": 10, "冬": 11, "十一": 11, "臘": 12, "腊": 12, "十二": 12
+    };
+    const CN_DIGITS = ["", "一", "二", "三", "四", "五", "六", "七", "八", "九", "十"];
 
     // 內建展示資料（僅在讀取不到 holidays.json 時使用）
     const FALLBACK_DATA = {
@@ -475,6 +518,7 @@
     let validKeys = [];
     let unvisitedKeys = [];
     let currentKey = null;
+    let currentLunarYear = new Date().getFullYear();
     let currentHolidays = [];
     let revealedIndices = new Set();
     let drawHistory = [];
@@ -486,8 +530,10 @@
 
     // ─── 初始化 ───
     async function initApp() {
-      populateMonthSelect();
       const now = new Date();
+      currentLunarYear = now.getFullYear();
+      populateYearSelect(currentLunarYear);
+      populateMonthSelect();
       document.getElementById("monthSelect").value = now.getMonth() + 1;
       populateDaySelect(now.getMonth() + 1, now.getDate());
 
@@ -514,7 +560,6 @@
         const entry = holidaysDB[key];
         return entry && Array.isArray(entry.holidays) && entry.holidays.length > 0;
       });
-      // 若異常情況下無資料，保留全部鍵避免卡死
       if (validKeys.length === 0) {
         validKeys = Object.keys(holidaysDB);
       }
@@ -528,8 +573,26 @@
     function resetDrawPool() {
       unvisitedKeys = [...validKeys];
       updatePoolBadge();
-      setStageStatus("已重設抽籤池，全部日期重新加入！", "teal");
+      setStageStatus("已重設抽籤池，全部日期重新加入", "teal");
       playFlipSound();
+    }
+
+    function populateYearSelect(defaultYear) {
+      const ySelect = document.getElementById("yearSelect");
+      const startYear = 2012;
+      const endYear = Math.max(2030, defaultYear + 4);
+      for (let y = startYear; y <= endYear; y++) {
+        ySelect.add(new Option(`${y} 年`, y));
+      }
+      ySelect.value = defaultYear;
+    }
+
+    function onYearChange() {
+      currentLunarYear = parseInt(document.getElementById("yearSelect").value, 10);
+      if (currentKey && !isDrawing) {
+        const [m, d] = currentKey.split("-").map(Number);
+        renderLunarPlate(m, d, true);
+      }
     }
 
     function populateMonthSelect() {
@@ -560,6 +623,129 @@
       });
     }
 
+    // ─── 農曆換算邏輯 ───
+    function isLeapYear(y) {
+      return (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0;
+    }
+
+    function getEffectiveYearForDate(month, day, requestedYear) {
+      if (month === 2 && day === 29 && !isLeapYear(requestedYear)) {
+        let y = requestedYear + 1;
+        while (!isLeapYear(y)) y++;
+        return { year: y, adjusted: true };
+      }
+      return { year: requestedYear, adjusted: false };
+    }
+
+    function formatLunarDay(dayNum) {
+      if (!Number.isFinite(dayNum) || dayNum < 1 || dayNum > 30) return "";
+      if (dayNum <= 10) return "初" + CN_DIGITS[dayNum];
+      if (dayNum < 20) return "十" + CN_DIGITS[dayNum - 10];
+      if (dayNum === 20) return "二十";
+      if (dayNum < 30) return "廿" + CN_DIGITS[dayNum - 20];
+      return "三十";
+    }
+
+    function parseChineseNumeral(str) {
+      const digits = str.match(/\d+/);
+      if (digits) return parseInt(digits[0], 10);
+      if (str.startsWith("初")) return parseChineseNumeral(str.slice(1));
+      if (str.startsWith("二十")) return 20 + (str.length > 2 ? CN_DIGITS.indexOf(str[2]) : 0);
+      if (str.startsWith("廿")) return 20 + (str.length > 1 ? CN_DIGITS.indexOf(str[1]) : 0);
+      if (str === "三十") return 30;
+      if (str.startsWith("十")) return 10 + (str.length > 1 ? CN_DIGITS.indexOf(str[1]) : 0);
+      const idx = CN_DIGITS.indexOf(str);
+      return idx > 0 ? idx : NaN;
+    }
+
+    function getLunarInfo(month, day, requestedYear) {
+      const { year: effYear, adjusted } = getEffectiveYearForDate(month, day, requestedYear);
+      try {
+        const refDate = new Date(effYear, month - 1, day, 12, 0, 0);
+        const fmt = new Intl.DateTimeFormat("zh-TW", {
+          calendar: "chinese",
+          year: "numeric",
+          month: "long",
+          day: "numeric"
+        });
+        const parts = fmt.formatToParts(refDate);
+        const partMap = {};
+        parts.forEach(p => { partMap[p.type] = p.value; });
+
+        // 月份（含閏月判定）
+        const rawMonth = (partMap.month || "").trim();
+        const isLeapMonth = rawMonth.includes("閏") || rawMonth.includes("闰") || /bis$/i.test(rawMonth);
+        const cleanMonth = rawMonth.replace(/[閏闰月份月]|bis/gi, "").trim();
+        const monthNum = /^\d+$/.test(cleanMonth) ? parseInt(cleanMonth, 10) : (LUNAR_MONTH_CHAR_MAP[cleanMonth] || NaN);
+        const monthStr = (isLeapMonth ? "閏" : "") + (LUNAR_MONTH_NAMES[monthNum] || rawMonth);
+
+        // 日期（轉為傳統初一～三十）
+        const rawDay = (partMap.day || "").replace(/日/g, "").trim();
+        const dayNum = parseChineseNumeral(rawDay);
+        const dayStr = Number.isFinite(dayNum) ? formatLunarDay(dayNum) : rawDay;
+
+        // 干支與生肖
+        let stemBranch = "";
+        let zodiac = "";
+        const rawYearCandidate = partMap.yearName || partMap.year || "";
+        const gzMatch = rawYearCandidate.match(/([甲乙丙丁戊己庚辛壬癸][子丑寅卯辰巳午未申酉戌亥])/);
+        if (gzMatch) {
+          stemBranch = gzMatch[1];
+          const bIdx = EARTHLY_BRANCHES.indexOf(stemBranch[1]);
+          if (bIdx >= 0) zodiac = ZODIAC_ANIMALS[bIdx];
+        } else {
+          let calcYear = effYear;
+          if (partMap.relatedYear) {
+            const ry = parseInt(partMap.relatedYear, 10);
+            if (Number.isFinite(ry)) calcYear = ry;
+          } else if (month <= 2 && monthNum >= 11) {
+            calcYear = effYear - 1;
+          }
+          const sIdx = ((calcYear - 4) % 10 + 10) % 10;
+          const bIdx = ((calcYear - 4) % 12 + 12) % 12;
+          stemBranch = HEAVENLY_STEMS[sIdx] + EARTHLY_BRANCHES[bIdx];
+          zodiac = ZODIAC_ANIMALS[bIdx];
+        }
+
+        const yearLabel = stemBranch ? `${stemBranch}年${zodiac ? `（${zodiac}）` : ""}` : "";
+        const shortText = `${monthStr}${dayStr}`;
+        const fullText = yearLabel ? `${yearLabel} ${shortText}` : shortText;
+        const note = adjusted
+          ? `2/29 為閏年限定，以 ${effYear} 年換算`
+          : `${effYear} 年國曆對應`;
+
+        return { shortText, fullText, yearLabel, note, effYear };
+      } catch {
+        return {
+          shortText: "",
+          fullText: "此瀏覽器暫不支援農曆換算",
+          yearLabel: "",
+          note: "",
+          effYear
+        };
+      }
+    }
+
+    function renderLunarPlate(month, day, active) {
+      const plate = document.getElementById("lunarPlate");
+      const mainEl = document.getElementById("lunarDateMain");
+      const noteEl = document.getElementById("lunarDateNote");
+
+      if (!active) {
+        plate.className = "rounded-2xl border border-slate-700/70 bg-[#0D1321] px-4 py-3 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 transition-all duration-300";
+        mainEl.className = "text-sm sm:text-base font-bold text-slate-400 tracking-wide";
+        mainEl.textContent = "農曆換算中...";
+        noteEl.textContent = "";
+        return;
+      }
+
+      const info = getLunarInfo(month, day, currentLunarYear);
+      plate.className = "rounded-2xl border border-amber-400/45 bg-[#151D30] px-4 py-3 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 transition-all duration-300 shadow-lg shadow-amber-500/10";
+      mainEl.className = "text-base sm:text-lg font-black text-white tracking-wide";
+      mainEl.textContent = info.fullText;
+      noteEl.textContent = info.note ? `· ${info.note}` : "";
+    }
+
     // ─── Web Audio 合成音效（免外部音檔）───
     function ensureAudio() {
       if (!soundEnabled) return null;
@@ -581,7 +767,6 @@
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
         osc.type = "triangle";
-        // 越接近停下音調略微下降更有齒輪感
         osc.frequency.setValueAtTime(680 - progress * 220, ctx.currentTime);
         gain.gain.setValueAtTime(0.06, ctx.currentTime);
         gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.045);
@@ -653,7 +838,7 @@
 
     function toggleSound() {
       soundEnabled = !soundEnabled;
-      document.getElementById("soundIcon").textContent = soundEnabled ? "🔊" : "🔇";
+      document.getElementById("soundIconWrap").innerHTML = soundEnabled ? SVG_SOUND_ON : SVG_SOUND_OFF;
       document.getElementById("soundLabel").textContent = soundEnabled ? "音效開" : "音效關";
       if (soundEnabled) playFlipSound();
     }
@@ -699,7 +884,7 @@
         const p = confettiParticles[i];
         p.x += p.vx;
         p.y += p.vy;
-        p.vy += 0.32; // 重力
+        p.vy += 0.32;
         p.vx *= 0.99;
         p.rotation += p.rotSpeed;
         p.life -= 0.011;
@@ -791,8 +976,10 @@
       if (isDrawing) return;
       ensureAudio();
       const now = new Date();
+      currentLunarYear = now.getFullYear();
       const m = now.getMonth() + 1;
       const d = now.getDate();
+      document.getElementById("yearSelect").value = currentLunarYear;
       document.getElementById("monthSelect").value = m;
       populateDaySelect(m, d);
       runLotteryRoll(m, d, 13);
@@ -801,6 +988,7 @@
     function startSelectedDraw() {
       if (isDrawing) return;
       ensureAudio();
+      currentLunarYear = parseInt(document.getElementById("yearSelect").value, 10);
       const m = parseInt(document.getElementById("monthSelect").value, 10);
       const d = parseInt(document.getElementById("daySelect").value, 10);
       runLotteryRoll(m, d, 13);
@@ -821,8 +1009,8 @@
       mBox.classList.add("is-rolling");
       dBox.classList.add("is-rolling");
 
-      setStageStatus("開獎中… 號碼滾動鎖定", "gold");
-      document.getElementById("dateSubBadge").textContent = "準備揭曉…";
+      setStageStatus("開獎中... 號碼滾動鎖定", "gold");
+      renderLunarPlate(targetMonth, targetDay, false);
       document.getElementById("resultSection").classList.add("hidden");
 
       let step = 0;
@@ -838,11 +1026,9 @@
           updateReelNumber(dReel, fakeD);
           playTick(progress);
 
-          // 由快漸慢（二次曲線）
           const delay = 42 + Math.pow(progress, 2.3) * 195;
           setTimeout(nextStep, delay);
         } else {
-          // 正式鎖定目標日期！
           updateReelNumber(mReel, targetMonth);
           updateReelNumber(dReel, targetDay);
           mBox.classList.remove("is-rolling");
@@ -869,31 +1055,13 @@
       el.classList.add("digit-bump");
     }
 
-    function getLunarLabel(month, day) {
-      if (month === 2 && day === 29) {
-        return "閏年限定日 · 每四年出現一次";
-      }
-      try {
-        const year = new Date().getFullYear();
-        const refDate = new Date(year, month - 1, day);
-        const formatter = new Intl.DateTimeFormat("zh-TW", {
-          calendar: "chinese",
-          month: "long",
-          day: "numeric"
-        });
-        return `${year} 年對應農曆 ${formatter.format(refDate)}`;
-      } catch {
-        return "366 天世界節慶檔案";
-      }
-    }
-
     function finalizeDateResult(month, day) {
       currentKey = `${month}-${day}`;
       const record = holidaysDB[currentKey];
       currentHolidays = (record && Array.isArray(record.holidays)) ? record.holidays : [];
       revealedIndices = new Set();
 
-      document.getElementById("dateSubBadge").textContent = getLunarLabel(month, day);
+      renderLunarPlate(month, day, true);
 
       if (currentHolidays.length === 0) {
         setStageStatus(`${month}月${day}日 目前尚無節日紀錄`, "coral");
@@ -901,7 +1069,7 @@
         document.getElementById("resultHeadline").textContent = `${month}月${day}日 查詢結果`;
         document.getElementById("revealProgressBadge").textContent = "0 / 0";
         document.getElementById("revealAllBtn").classList.add("hidden");
-        document.getElementById("resultHint").textContent = "這個展示資料庫中沒有收錄該日，請換一天試試，或確認已載入完整 holidays.json。";
+        document.getElementById("resultHint").textContent = "展示資料中沒有收錄該日，請換一天試試，或確認已載入完整 holidays.json。";
         document.getElementById("cardsGrid").innerHTML = "";
         return;
       }
@@ -909,11 +1077,9 @@
       document.getElementById("revealAllBtn").classList.remove("hidden");
       setStageStatus(`已開出 ${month}月${day}日 · 共 ${currentHolidays.length} 個節日`, "teal");
 
-      // 更新開獎紀錄
       drawHistory = [currentKey, ...drawHistory.filter(k => k !== currentKey)].slice(0, 10);
       renderHistory();
 
-      // 渲染翻牌網格
       const resultSec = document.getElementById("resultSection");
       resultSec.classList.remove("hidden");
       document.getElementById("resultHeadline").textContent = `${month}月${day}日 開出 ${currentHolidays.length} 個節日`;
@@ -957,14 +1123,12 @@
         `;
       }).join("");
 
-      // 平滑捲動到結果區（手機版更直覺）
       setTimeout(() => {
         resultSec.scrollIntoView({ behavior: "smooth", block: "nearest" });
       }, 150);
 
-      // 若選擇「自動開牌」，依序翻開每張牌
       if (revealMode === "auto") {
-        document.getElementById("resultHint").textContent = "自動依序揭曉中…";
+        document.getElementById("resultHint").textContent = "自動依序揭曉中...";
         currentHolidays.forEach((_, idx) => {
           const timer = setTimeout(() => {
             flipCard(idx);
@@ -997,16 +1161,16 @@
     function revealAllCards() {
       clearAutoTimers();
       if (currentHolidays.length === 0) return;
-      let anyNew = false;
+      const remaining = [];
       currentHolidays.forEach((_, idx) => {
-        if (!revealedIndices.has(idx)) anyNew = true;
+        if (!revealedIndices.has(idx)) remaining.push(idx);
       });
-      if (!anyNew) return;
+      if (remaining.length === 0) return;
 
-      currentHolidays.forEach((_, idx) => {
+      remaining.forEach((cardIdx, order) => {
         const timer = setTimeout(() => {
-          flipCard(idx, idx !== currentHolidays.length - 1);
-        }, idx * 75);
+          flipCard(cardIdx, order !== remaining.length - 1);
+        }, order * 75);
         autoTimers.push(timer);
       });
     }
@@ -1020,7 +1184,7 @@
         revealAllBtn.textContent = "已全部揭曉";
         revealAllBtn.disabled = true;
         revealAllBtn.className = "px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-800 text-slate-400 border border-slate-700 cursor-default";
-        document.getElementById("resultHint").textContent = "本日所有節日皆已揭曉！按下「隨機開獎」挑戰下一天。";
+        document.getElementById("resultHint").textContent = "本日所有節日皆已揭曉，按下「隨機開獎」繼續抽下一天。";
       } else {
         revealAllBtn.textContent = "全部翻開";
         revealAllBtn.disabled = false;
@@ -1074,9 +1238,11 @@
     function copyShareText() {
       if (!currentKey || currentHolidays.length === 0) return;
       const [m, d] = currentKey.split("-").map(Number);
+      const lunar = getLunarInfo(m, d, currentLunarYear);
       const listStr = currentHolidays.slice(0, 6).map((h, i) => `${i + 1}. ${h.name}`).join("\n");
-      const more = currentHolidays.length > 6 ? `\n⋯ 還有其他 ${currentHolidays.length - 6} 個節日` : "";
-      const text = `今天是什麼節？開獎結果！\n📅 ${m}月${d}日 一共開出 ${currentHolidays.length} 個節日：\n${listStr}${more}\n\n你的生日又是什麼節日？`;
+      const more = currentHolidays.length > 6 ? `\n... 還有其他 ${currentHolidays.length - 6} 個節日` : "";
+      const lunarLine = lunar.shortText ? `農曆 ${lunar.fullText}（${lunar.note}）\n` : "";
+      const text = `今天是什麼節？開獎結果\n國曆 ${m}月${d}日\n${lunarLine}一共開出 ${currentHolidays.length} 個節日：\n${listStr}${more}\n\n你的生日又是什麼節日？`;
 
       navigator.clipboard.writeText(text).then(() => {
         const btn = document.getElementById("copyBtn");
@@ -1086,9 +1252,24 @@
       });
     }
 
+    function drawRoundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.lineTo(x + w - r, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+      ctx.lineTo(x + w, y + h - r);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      ctx.lineTo(x + r, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+      ctx.lineTo(x, y + r);
+      ctx.quadraticCurveTo(x, y, x + r, y);
+      ctx.closePath();
+    }
+
     function generateShareCard() {
       if (!currentKey || currentHolidays.length === 0) return;
       const [m, d] = currentKey.split("-").map(Number);
+      const lunar = getLunarInfo(m, d, currentLunarYear);
       const canvas = document.getElementById("shareCanvas");
       const ctx = canvas.getContext("2d");
 
@@ -1101,7 +1282,7 @@
       glow.addColorStop(0, "rgba(245, 196, 81, 0.22)");
       glow.addColorStop(1, "rgba(11, 15, 25, 0)");
       ctx.fillStyle = glow;
-      ctx.fillRect(0, 0, 1080, 600);
+      ctx.fillRect(0, 0, 1080, 620);
 
       // 金色邊框
       ctx.strokeStyle = "rgba(245, 196, 81, 0.45)";
@@ -1112,29 +1293,50 @@
       ctx.textAlign = "center";
       ctx.fillStyle = "#2DD4BF";
       ctx.font = "bold 30px 'JetBrains Mono', 'Noto Sans TC', sans-serif";
-      ctx.fillText(`WORLD FESTIVAL DRAW  ·  開出 ${currentHolidays.length} 個節日`, 540, 150);
+      ctx.fillText(`WORLD FESTIVAL DRAW  ·  開出 ${currentHolidays.length} 個節日`, 540, 138);
 
-      // 超大日期
+      // 超大國曆日期
       ctx.fillStyle = "#FFFFFF";
       ctx.font = "900 148px 'Noto Sans TC', sans-serif";
-      ctx.fillText(`${m}月${d}日`, 540, 325);
+      ctx.fillText(`${m}月${d}日`, 540, 302);
 
-      // 副標
-      ctx.fillStyle = "#94A3B8";
-      ctx.font = "500 32px 'Noto Sans TC', sans-serif";
-      ctx.fillText(getLunarLabel(m, d), 540, 392);
+      // 農曆徽章框
+      const lunarBadgeText = lunar.shortText ? `農曆  ${lunar.fullText}` : lunar.fullText;
+      ctx.font = "700 34px 'Noto Sans TC', sans-serif";
+      const textWidth = ctx.measureText(lunarBadgeText).width;
+      const pillW = Math.min(textWidth + 84, 880);
+      const pillH = 66;
+      const pillX = 540 - pillW / 2;
+      const pillY = 342;
+
+      drawRoundRect(ctx, pillX, pillY, pillW, pillH, 18);
+      ctx.fillStyle = "rgba(245, 196, 81, 0.14)";
+      ctx.fill();
+      ctx.strokeStyle = "rgba(245, 196, 81, 0.48)";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.fillStyle = "#F5C451";
+      ctx.textAlign = "center";
+      ctx.fillText(lunarBadgeText, 540, pillY + 45);
+
+      if (lunar.note) {
+        ctx.fillStyle = "#94A3B8";
+        ctx.font = "500 26px 'Noto Sans TC', sans-serif";
+        ctx.fillText(lunar.note, 540, 448);
+      }
 
       // 分隔線
       ctx.beginPath();
-      ctx.moveTo(150, 442);
-      ctx.lineTo(930, 442);
+      ctx.moveTo(150, 482);
+      ctx.lineTo(930, 482);
       ctx.strokeStyle = "rgba(148, 163, 184, 0.3)";
       ctx.lineWidth = 2;
       ctx.stroke();
 
       // 節日清單
       ctx.textAlign = "left";
-      let yPos = 530;
+      let yPos = 562;
       const maxItems = Math.min(currentHolidays.length, 6);
       for (let i = 0; i < maxItems; i++) {
         const item = currentHolidays[i];
@@ -1155,7 +1357,7 @@
       if (currentHolidays.length > maxItems) {
         ctx.fillStyle = "#94A3B8";
         ctx.font = "500 32px 'Noto Sans TC', sans-serif";
-        ctx.fillText(`⋯ 以及其他 ${currentHolidays.length - maxItems} 個節日`, 220, yPos + 6);
+        ctx.fillText(`... 以及其他 ${currentHolidays.length - maxItems} 個節日`, 220, yPos + 6);
       }
 
       // 浮水印
