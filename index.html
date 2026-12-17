@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>今天是什麼節？｜全球每日節慶與稀有空白日探索</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@600;900&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Noto Sans TC', sans-serif;
+      background-color: #F7F5F0;
+      color: #1E1E1C;
+    }
+    .font-serif-tc {
+      font-family: 'Noto Serif TC', serif;
+    }
+    .calendar-shadow {
+      box-shadow: 0 20px 40px -15px rgba(28, 25, 23, 0.12), 0 4px 12px -2px rgba(28, 25, 23, 0.05);
+    }
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    .animate-float {
+      animation: floatSlow 3.5s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between selection:bg-amber-200 selection:text-stone-900">
+
+  <!-- 頂部導覽列 -->
+  <header class="w-full border-b border-stone-200/80 bg-[#F7F5F0]/90 backdrop-blur-md sticky top-0 z-30">
+    <div class="max-w-3xl mx-auto px-4 py-3.5 flex items-center justify-between">
+      <div class="flex items-center gap-2.5 cursor-pointer" onclick="goToToday()">
+        <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-stone-900 text-amber-300 font-serif-tc font-black text-lg">節</span>
+        <div>
+          <h1 class="font-bold text-base sm:text-lg tracking-tight text-stone-900 leading-none">今天是什麼節？</h1>
+          <p class="text-[11px] text-stone-500 mt-0.5">366 天世界節慶 × 稀有空白日圖鑑</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button onclick="openRadarModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs sm:text-sm font-medium bg-white border border-stone-300 text-stone-700 hover:bg-stone-100 hover:border-stone-400 transition shadow-sm">
+          <span>✨ 空白日雷達</span>
+          <span id="radarBadgeCount" class="px-1.5 py-0.2 text-[11px] rounded-full bg-indigo-100 text-indigo-700 font-bold">--</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 本地開啟提示（僅在未透過伺服器讀取 holidays.json 時顯示） -->
+  <div id="demoBanner" class="hidden bg-amber-100 border-b border-amber-200 text-amber-900 text-xs px-4 py-2 text-center">
+    目前使用內建展示資料。執行 <code class="bg-amber-200/80 px-1.5 py-0.5 rounded font-mono">python scraper.py</code> 產生 <code class="bg-amber-200/80 px-1.5 py-0.5 rounded font-mono">holidays.json</code> 並透過本地伺服器開啟，即可解鎖完整 366 天維基資料庫。
+  </div>
+
+  <!-- 主要內容區 -->
+  <main class="max-w-3xl w-full mx-auto px-4 py-6 sm:py-10 flex-grow">
+
+    <!-- 日期控制列 -->
+    <section class="bg-white rounded-2xl p-3 sm:p-4 border border-stone-200/90 shadow-sm mb-6">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <!-- 月份與日期下拉選單 -->
+        <div class="flex items-center gap-2 flex-grow sm:flex-grow-0">
+          <button onclick="shiftDay(-1)" title="前一天" class="p-2 rounded-xl border border-stone-200 hover:bg-stone-100 text-stone-600 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+          </button>
+
+          <select id="monthSelect" onchange="onMonthChange()" class="bg-stone-50 border border-stone-200 text-stone-900 font-bold text-sm sm:text-base rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-stone-800 cursor-pointer"></select>
+          <select id="daySelect" onchange="onDayChange()" class="bg-stone-50 border border-stone-200 text-stone-900 font-bold text-sm sm:text-base rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-stone-800 cursor-pointer"></select>
+
+          <button onclick="shiftDay(1)" title="後一天" class="p-2 rounded-xl border border-stone-200 hover:bg-stone-100 text-stone-600 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+          </button>
+        </div>
+
+        <!-- 快捷操作按鈕 -->
+        <div class="flex items-center gap-2 w-full sm:w-auto justify-end">
+          <button onclick="goToToday()" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium border border-stone-200 text-stone-700 hover:bg-stone-100 transition">
+            回到今天
+          </button>
+          <button onclick="pickRandomDay()" class="flex-grow sm:flex-grow-0 inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-stone-900 text-white hover:bg-stone-800 active:scale-95 transition shadow-sm">
+            <span>🎲 手氣不錯</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 日曆主卡片 -->
+    <article id="calendarCard" class="rounded-3xl overflow-hidden calendar-shadow border border-stone-200/80 bg-white transition-all duration-300">
+      <!-- 撕頁日曆頂部色帶 -->
+      <div id="cardHeaderBanner" class="bg-rose-600 text-white px-6 py-4 flex items-center justify-between transition-colors duration-300">
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-white/40"></span>
+          <span class="w-2.5 h-2.5 rounded-full bg-white/40"></span>
+          <span id="cardMonthEn" class="text-xs font-bold tracking-widest uppercase opacity-90 ml-1">JANUARY</span>
+        </div>
+        <span id="lunarDateLabel" class="text-xs sm:text-sm font-medium bg-black/15 px-3 py-1 rounded-full">載入農曆中...</span>
+      </div>
+
+      <!-- 日期大字與狀態標籤 -->
+      <div class="p-6 sm:p-8 text-center border-b border-stone-100 relative">
+        <div id="statusPill" class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800 mb-3">
+          載入中...
+        </div>
+        <h2 id="bigDateTitle" class="font-serif-tc text-5xl sm:text-6xl font-black tracking-tight text-stone-900 my-1">
+          1月1日
+        </h2>
+        <p id="subDateMeta" class="text-xs sm:text-sm text-stone-400 mt-2">
+          全年 366 天節慶檔案庫
+        </p>
+      </div>
+
+      <!-- 內容區：節日清單 或 稀有空白日互動區 -->
+      <div id="cardBody" class="p-6 sm:p-8">
+        <!-- 由 JS 動態渲染 -->
+      </div>
+
+      <!-- 底部社群分享列 -->
+      <div class="bg-stone-50 px-6 py-4 border-t border-stone-100 flex flex-wrap items-center justify-between gap-3">
+        <p class="text-xs text-stone-500">想發限動或 Threads 分享這一天？</p>
+        <div class="flex items-center gap-2">
+          <button onclick="copyShareText()" id="copyBtn" class="px-3.5 py-2 rounded-xl text-xs font-bold border border-stone-300 bg-white text-stone-700 hover:bg-stone-100 transition">
+            📋 複製貼文文案
+          </button>
+          <button onclick="generateShareCard()" class="px-4 py-2 rounded-xl text-xs font-bold bg-amber-400 text-stone-950 hover:bg-amber-300 transition shadow-sm">
+            🖼️ 生成分享圖卡
+          </button>
+        </div>
+      </div>
+    </article>
+
+  </main>
+
+  <!-- 頁尾（符合維基百科 CC BY-SA 4.0 姓名標示授權要求） -->
+  <footer class="max-w-3xl w-full mx-auto px-4 py-6 text-center text-xs text-stone-400 border-t border-stone-200/60">
+    <p>今天是什麼節？｜探索世界節慶與平凡日子的獨特儀式感</p>
+    <p class="mt-1">部分節日資料整理自<a href="https://zh.wikipedia.org/" target="_blank" rel="noopener" class="underline hover:text-stone-600">維基百科</a>（依 CC BY-SA 4.0 授權條款使用）</p>
+  </footer>
+
+  <!-- 全年度「空白日雷達」彈窗 -->
+  <div id="radarModal" class="fixed inset-0 bg-stone-950/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[85vh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="px-6 py-5 border-b border-stone-100 flex items-center justify-between bg-indigo-950 text-white">
+        <div>
+          <h3 class="text-lg font-bold flex items-center gap-2">✨ 全年度「空白日雷達」</h3>
+          <p id="radarSummaryText" class="text-xs text-indigo-200 mt-0.5">掃描全年 366 天中完全沒有節日紀錄的稀有日期</p>
+        </div>
+        <button onclick="closeRadarModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white">✕</button>
+      </div>
+
+      <!-- 月份篩選器 -->
+      <div class="px-6 py-3 bg-stone-50 border-b border-stone-200 flex items-center gap-2 overflow-x-auto">
+        <span class="text-xs font-bold text-stone-500 shrink-0">篩選月份：</span>
+        <select id="radarMonthFilter" onchange="renderRadarList()" class="text-xs font-bold bg-white border border-stone-300 rounded-lg px-2.5 py-1.5">
+          <option value="all">顯示全年度所有空白日</option>
+        </select>
+      </div>
+
+      <div id="radarGrid" class="p-6 overflow-y-auto grid grid-cols-3 sm:grid-cols-4 gap-2.5">
+        <!-- 由 JS 動態填入空白日按鈕 -->
+      </div>
+    </div>
+  </div>
+
+  <!-- 分享圖卡預覽彈窗 -->
+  <div id="shareModal" class="fixed inset-0 bg-stone-950/75 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full overflow-hidden shadow-2xl flex flex-col">
+      <div class="px-5 py-4 border-b border-stone-100 flex items-center justify-between">
+        <h3 class="font-bold text-stone-900 text-sm">📱 IG 限動 / Threads 專屬圖卡</h3>
+        <button onclick="closeShareModal()" class="w-7 h-7 rounded-full bg-stone-100 hover:bg-stone-200 flex items-center justify-center text-stone-600 text-xs">✕</button>
+      </div>
+      <div class="p-5 bg-stone-100 flex justify-center">
+        <img id="generatedCardPreview" alt="節日分享圖卡" class="max-h-[55vh] rounded-2xl shadow-lg border border-stone-200" />
+      </div>
+      <div class="p-4 bg-white flex gap-2.5">
+        <button onclick="closeShareModal()" class="flex-1 py-2.5 rounded-xl text-xs font-bold border border-stone-300 text-stone-700 hover:bg-stone-50">關閉</button>
+        <a id="downloadCardLink" download="today-holiday.png" class="flex-1 py-2.5 rounded-xl text-xs font-bold bg-stone-900 text-white hover:bg-stone-800 text-center cursor-pointer">
+          ⬇️ 下載 PNG 圖卡
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- 隱藏的繪圖用 Canvas -->
+  <canvas id="shareCanvas" width="1080" height="1350" class="hidden"></canvas>
+
+  <script>
+    const DAYS_IN_MONTH = {
+      1: 31, 2: 29, 3: 31, 4: 30, 5: 31, 6: 30,
+      7: 31, 8: 31, 9: 30, 10: 31, 11: 30, 12: 31
+    };
+    const MONTH_EN = [
+      "", "JANUARY", "FEBRUARY", "MARCH", "APRIL", "MAY", "JUNE",
+      "JULY", "AUGUST", "SEPTEMBER", "OCTOBER", "NOVEMBER", "DECEMBER"
+    ];
+
+    // 內建精簡展示資料（當尚未執行 scraper.py 產生 holidays.json 時自動啟用）
+    const FALLBACK_DATA = {
+      "1-1": {
+        month: 1, day: 1, date_str: "1月1日",
+        holidays: [
+          { name: "元旦", desc: "全球多數國家與地區的公曆新年第一天。", source: "wiki" },
+          { name: "中華民國開國紀念日", desc: "紀念1912年中華民國成立的國定假日。", source: "wiki" }
+        ]
+      },
+      "2-11": { month: 2, day: 11, date_str: "2月11日", holidays: [] },
+      "2-29": {
+        month: 2, day: 29, date_str: "2月29日",
+        holidays: [
+          { name: "國際罕見疾病日", desc: "逢閏年於2月29日舉行，平年則於2月28日紀念。", source: "wiki" }
+        ]
+      },
+      "5-17": {
+        month: 5, day: 17, date_str: "5月17日",
+        holidays: [
+          { name: "世界電信和資訊社會日", desc: "紀念國際電信聯盟成立與網際網路普及。", source: "wiki" },
+          { name: "國際不再恐同日", desc: "喚起全球關注對性少數群體的歧視與暴力問題。", source: "wiki" }
+        ]
+      },
+      "8-19": { month: 8, day: 19, date_str: "8月19日", holidays: [] },
+      "11-4": { month: 11, day: 4, date_str: "11月4日", holidays: [] }
+    };
+
+    let holidaysDB = {};
+    let currentMonth = 1;
+    let currentDay = 1;
+    let customBlankTitle = "";
+    let allBlankKeys = [];
+
+    // 初始化應用程式
+    async function initApp() {
+      populateMonthSelect();
+      await loadDatabase();
+      computeBlankDays();
+      goToToday();
+    }
+
+    // 載入 holidays.json
+    async function loadDatabase() {
+      try {
+        const response = await fetch("./holidays.json", { cache: "no-store" });
+        if (!response.ok) throw new Error("HTTP " + response.status);
+        holidaysDB = await response.json();
+      } catch (err) {
+        console.warn("無法讀取 holidays.json，切換至展示模式：", err);
+        document.getElementById("demoBanner").classList.remove("hidden");
+        // 補齊 366 天結構以利體驗空白日雷達
+        for (let m = 1; m <= 12; m++) {
+          for (let d = 1; d <= DAYS_IN_MONTH[m]; d++) {
+            const key = `${m}-${d}`;
+            holidaysDB[key] = FALLBACK_DATA[key] || {
+              month: m, day: d, date_str: `${m}月${d}日`, holidays: []
+            };
+          }
+        }
+      }
+    }
+
+    // 計算全年度空白日清單
+    function computeBlankDays() {
+      allBlankKeys = [];
+      for (let m = 1; m <= 12; m++) {
+        for (let d = 1; d <= DAYS_IN_MONTH[m]; d++) {
+          const key = `${m}-${d}`;
+          const entry = holidaysDB[key];
+          if (!entry || !entry.holidays || entry.holidays.length === 0) {
+            allBlankKeys.push(key);
+          }
+        }
+      }
+      document.getElementById("radarBadgeCount").textContent = `${allBlankKeys.length} 天`;
+    }
+
+    // 填充月份選單
+    function populateMonthSelect() {
+      const mSelect = document.getElementById("monthSelect");
+      const radarFilter = document.getElementById("radarMonthFilter");
+      for (let m = 1; m <= 12; m++) {
+        const opt = new Option(`${m} 月`, m);
+        mSelect.add(opt);
+        radarFilter.add(new Option(`${m} 月的空白日`, m));
+      }
+    }
+
+    // 根據月份動態更新日期選單
+    function populateDaySelect(month, selectedDay) {
+      const dSelect = document.getElementById("daySelect");
+      dSelect.innerHTML = "";
+      const maxD = DAYS_IN_MONTH[month];
+      for (let d = 1; d <= maxD; d++) {
+        dSelect.add(new Option(`${d} 日`, d));
+      }
+      dSelect.value = Math.min(selectedDay, maxD);
+    }
+
+    function onMonthChange() {
+      currentMonth = parseInt(document.getElementById("monthSelect").value, 10);
+      populateDaySelect(currentMonth, currentDay);
+      currentDay = parseInt(document.getElementById("daySelect").value, 10);
+      customBlankTitle = "";
+      renderDateView();
+    }
+
+    function onDayChange() {
+      currentDay = parseInt(document.getElementById("daySelect").value, 10);
+      customBlankTitle = "";
+      renderDateView();
+    }
+
+    function setDate(month, day) {
+      currentMonth = month;
+      currentDay = day;
+      customBlankTitle = "";
+      document.getElementById("monthSelect").value = month;
+      populateDaySelect(month, day);
+      renderDateView();
+    }
+
+    function goToToday() {
+      const now = new Date();
+      setDate(now.getMonth() + 1, now.getDate());
+    }
+
+    function shiftDay(offset) {
+      let m = currentMonth;
+      let d = currentDay + offset;
+      if (d > DAYS_IN_MONTH[m]) {
+        m = m === 12 ? 1 : m + 1;
+        d = 1;
+      } else if (d < 1) {
+        m = m === 1 ? 12 : m - 1;
+        d = DAYS_IN_MONTH[m];
+      }
+      setDate(m, d);
+    }
+
+    function pickRandomDay() {
+      const m = Math.floor(Math.random() * 12) + 1;
+      const d = Math.floor(Math.random() * DAYS_IN_MONTH[m]) + 1;
+      setDate(m, d);
+    }
+
+    // 取得農曆日期字串
+    function getLunarString(month, day) {
+      try {
+        // 使用閏年參考年份（2024）換算對應農曆月日
+        const refDate = new Date(2024, month - 1, day);
+        const formatter = new Intl.DateTimeFormat("zh-TW", {
+          calendar: "chinese",
+          month: "long",
+          day: "numeric"
+        });
+        return "農曆 " + formatter.format(refDate);
+      } catch (e) {
+        return "世界節慶日曆";
+      }
+    }
+
+    // 渲染主畫面卡片
+    function renderDateView() {
+      const key = `${currentMonth}-${currentDay}`;
+      const record = holidaysDB[key] || { date_str: `${currentMonth}月${currentDay}日`, holidays: [] };
+      const holidays = record.holidays || [];
+      const isBlank = holidays.length === 0;
+
+      const banner = document.getElementById("cardHeaderBanner");
+      const statusPill = document.getElementById("statusPill");
+      const bigTitle = document.getElementById("bigDateTitle");
+      const cardBody = document.getElementById("cardBody");
+
+      document.getElementById("cardMonthEn").textContent = MONTH_EN[currentMonth];
+      document.getElementById("lunarDateLabel").textContent = getLunarString(currentMonth, currentDay);
+      bigTitle.textContent = `${currentMonth}月${currentDay}日`;
+
+      if (isBlank) {
+        // 稀有「空白日」模式
+        const rarityPct = ((allBlankKeys.length / 366) * 100).toFixed(1);
+        banner.className = "bg-indigo-950 text-white px-6 py-4 flex items-center justify-between transition-colors duration-300";
+        statusPill.className = "inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-bold bg-indigo-100 text-indigo-800 mb-3";
+        statusPill.textContent = `✨ 稀有空白日（全年僅 ${allBlankKeys.length} 天 · 佔 ${rarityPct}%）`;
+        document.getElementById("subDateMeta").textContent = "在世界各國官方與維基節慶紀錄中，這是一張純淨的白紙";
+
+        cardBody.innerHTML = `
+          <div class="text-center max-w-md mx-auto py-4">
+            <div class="text-5xl mb-4 animate-float">🫧</div>
+            <h3 class="text-xl font-bold text-stone-900 mb-2">恭喜！這天沒有任何既定節日</h3>
+            <p class="text-sm text-stone-600 leading-relaxed mb-6">
+              不需要配合任何傳統習俗或商業促銷，這一天 100% 屬於你自己。替這個空白日取一個專屬名稱，做成圖卡分享吧！
+            </p>
+            <div class="bg-indigo-50/80 border border-indigo-100 rounded-2xl p-4 text-left">
+              <label class="block text-xs font-bold text-indigo-950 mb-1.5">✍️ 宣布今天是你的什麼節？（選填）</label>
+              <input
+                type="text"
+                id="customBlankInput"
+                value="${escapeHtml(customBlankTitle)}"
+                oninput="customBlankTitle = this.value"
+                placeholder="例如：帶薪發呆日、珍奶半糖紀念日..."
+                maxlength="24"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-indigo-200 text-sm text-stone-900 focus:outline-none focus:ring-2 focus:ring-indigo-600"
+              />
+            </div>
+          </div>
+        `;
+      } else {
+        // 正常節日模式
+        banner.className = "bg-rose-600 text-white px-6 py-4 flex items-center justify-between transition-colors duration-300";
+        statusPill.className = "inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-800 mb-3";
+        statusPill.textContent = `🎉 今日共有 ${holidays.length} 個節日與紀念日`;
+        document.getElementById("subDateMeta").textContent = "點擊下方「生成分享圖卡」可製作社群限定日曆";
+
+        const itemsHtml = holidays.map((item, idx) => {
+          const isFun = item.source === "fun";
+          const badge = isFun
+            ? `<span class="px-2 py-0.5 text-[11px] font-bold rounded-md bg-amber-100 text-amber-800 shrink-0">趣味冷門</span>`
+            : `<span class="px-2 py-0.5 text-[11px] font-bold rounded-md bg-stone-100 text-stone-600 shrink-0">世界節慶</span>`;
+
+          return `
+            <div class="p-4 rounded-2xl border border-stone-200/80 bg-stone-50/50 hover:bg-white hover:shadow-sm transition flex items-start gap-3.5">
+              <div class="w-7 h-7 rounded-full bg-stone-900 text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
+                ${idx + 1}
+              </div>
+              <div class="flex-grow">
+                <div class="flex flex-wrap items-center gap-2">
+                  <h3 class="font-bold text-stone-900 text-base">${escapeHtml(item.name)}</h3>
+                  ${badge}
+                </div>
+                ${item.desc ? `<p class="text-sm text-stone-600 mt-1.5 leading-relaxed">${escapeHtml(item.desc)}</p>` : ""}
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        cardBody.innerHTML = `<div class="space-y-3">${itemsHtml}</div>`;
+      }
+    }
+
+    // 空白日雷達彈窗控制
+    function openRadarModal() {
+      const modal = document.getElementById("radarModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+      document.getElementById("radarSummaryText").textContent =
+        `全年 366 天中，共有 ${allBlankKeys.length} 天完全沒有節日紀錄`;
+      renderRadarList();
+    }
+
+    function closeRadarModal() {
+      const modal = document.getElementById("radarModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function renderRadarList() {
+      const filterVal = document.getElementById("radarMonthFilter").value;
+      const grid = document.getElementById("radarGrid");
+
+      const filtered = allBlankKeys.filter(key => {
+        if (filterVal === "all") return true;
+        return key.split("-")[0] === filterVal;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<p class="col-span-full text-center text-sm text-stone-500 py-8">這個月份每天都有節日，完全沒有空白日！</p>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(key => {
+        const [m, d] = key.split("-").map(Number);
+        return `
+          <button
+            onclick="selectFromRadar(${m}, ${d})"
+            class="py-2.5 px-3 rounded-xl border border-indigo-100 bg-indigo-50/60 hover:bg-indigo-600 hover:text-white text-indigo-950 font-bold text-sm transition text-center"
+          >
+            ${m}月${d}日
+          </button>
+        `;
+      }).join("");
+    }
+
+    function selectFromRadar(m, d) {
+      closeRadarModal();
+      setDate(m, d);
+    }
+
+    // 複製社群分享文案
+    function copyShareText() {
+      const key = `${currentMonth}-${currentDay}`;
+      const holidays = (holidaysDB[key] && holidaysDB[key].holidays) || [];
+      let shareText = "";
+
+      if (holidays.length === 0) {
+        const declared = customBlankTitle.trim()
+          ? `所以我正式宣布今天是【${customBlankTitle.trim()}】✨`
+          : `這是一年之中極少數沒有任何節日的純粹留白日 ✨`;
+        shareText = `📅 原來 ${currentMonth}月${currentDay}日 是稀有的「世界空白日」！\n全年 366 天裡只有 ${allBlankKeys.length} 天完全沒有節日，${declared}\n\n#今天是什麼節 #空白日 #冷知識`;
+      } else {
+        const listStr = holidays.slice(0, 5).map(h => `• ${h.name}`).join("\n");
+        shareText = `📅 原來 ${currentMonth}月${currentDay}日 是這些節日：\n${listStr}\n\n你的生日又是什麼冷門節日？\n#今天是什麼節 #每日冷知識`;
+      }
+
+      navigator.clipboard.writeText(shareText).then(() => {
+        const btn = document.getElementById("copyBtn");
+        const old = btn.textContent;
+        btn.textContent = "✅ 已複製文案！";
+        setTimeout(() => (btn.textContent = old), 2000);
+      });
+    }
+
+    // 使用 HTML5 Canvas 繪製 1080x1350 高解析度社群分享圖卡
+    function generateShareCard() {
+      const canvas = document.getElementById("shareCanvas");
+      const ctx = canvas.getContext("2d");
+      const key = `${currentMonth}-${currentDay}`;
+      const holidays = (holidaysDB[key] && holidaysDB[key].holidays) || [];
+      const isBlank = holidays.length === 0;
+
+      // 1. 背景底色
+      ctx.fillStyle = isBlank ? "#1E1B4B" : "#FAF8F5";
+      ctx.fillRect(0, 0, 1080, 1350);
+
+      // 2. 外框裝飾線
+      ctx.strokeStyle = isBlank ? "rgba(255,255,255,0.2)" : "#E7E5E4";
+      ctx.lineWidth = 4;
+      ctx.strokeRect(56, 56, 968, 1238);
+
+      // 3. 頂部標籤
+      ctx.fillStyle = isBlank ? "#A5B4FC" : "#E11D48";
+      ctx.font = "bold 32px 'Noto Sans TC', sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(
+        isBlank ? "✨ RARE BLANK DAY · 稀有空白日" : `🎉 TODAY'S HOLIDAYS · 共 ${holidays.length} 個節日`,
+        540,
+        155
+      );
+
+      // 4. 超大日期標題
+      ctx.fillStyle = isBlank ? "#FFFFFF" : "#1C1917";
+      ctx.font = "900 148px 'Noto Serif TC', serif";
+      ctx.fillText(`${currentMonth}月${currentDay}日`, 540, 330);
+
+      // 分隔線
+      ctx.beginPath();
+      ctx.moveTo(220, 400);
+      ctx.lineTo(860, 400);
+      ctx.strokeStyle = isBlank ? "rgba(255,255,255,0.25)" : "#D6D3D1";
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      // 5. 中央內容繪製
+      if (isBlank) {
+        ctx.fillStyle = "#E0E7FF";
+        ctx.font = "500 42px 'Noto Sans TC', sans-serif";
+        ctx.fillText(`全年 366 天僅有 ${allBlankKeys.length} 天的純粹留白`, 540, 520);
+
+        const customHeadline = customBlankTitle.trim()
+          ? `「${customBlankTitle.trim()}」`
+          : "「今天，我只屬於我自己」";
+
+        ctx.fillStyle = "#FDE047";
+        ctx.font = "900 60px 'Noto Sans TC', sans-serif";
+        wrapCanvasText(ctx, customHeadline, 540, 680, 820, 84);
+
+        ctx.fillStyle = "#94A3B8";
+        ctx.font = "400 32px 'Noto Sans TC', sans-serif";
+        ctx.fillText("沒有既定習俗、沒有商業促銷的自由之日", 540, 880);
+      } else {
+        ctx.textAlign = "left";
+        let yPos = 495;
+        const maxItems = Math.min(holidays.length, 5);
+        for (let i = 0; i < maxItems; i++) {
+          const item = holidays[i];
+          ctx.fillStyle = "#E11D48";
+          ctx.font = "900 42px 'Noto Sans TC', sans-serif";
+          ctx.fillText(`0${i + 1}`, 130, yPos);
+
+          ctx.fillStyle = "#1C1917";
+          ctx.font = "700 42px 'Noto Sans TC', sans-serif";
+          const titleLines = wrapCanvasTextLeft(ctx, item.name, 220, yPos, 720, 56, 2);
+          yPos += titleLines * 56 + 44;
+          if (yPos > 1100) break;
+        }
+        if (holidays.length > maxItems) {
+          ctx.fillStyle = "#78716C";
+          ctx.font = "500 32px 'Noto Sans TC', sans-serif";
+          ctx.fillText(`⋯ 以及其他 ${holidays.length - maxItems} 個世界節慶`, 220, yPos + 10);
+        }
+      }
+
+      // 6. 底部網站浮水印
+      ctx.textAlign = "center";
+      ctx.fillStyle = isBlank ? "rgba(255,255,255,0.5)" : "#A8A29E";
+      ctx.font = "bold 30px 'Noto Sans TC', sans-serif";
+      ctx.fillText("今天是什麼節？｜366 天世界節慶圖鑑", 540, 1230);
+
+      // 輸出圖片並開啟預覽彈窗
+      const dataUrl = canvas.toDataURL("image/png");
+      document.getElementById("generatedCardPreview").src = dataUrl;
+      const dlLink = document.getElementById("downloadCardLink");
+      dlLink.href = dataUrl;
+      dlLink.download = `今天是什麼節_${currentMonth}月${currentDay}日.png`;
+
+      const modal = document.getElementById("shareModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeShareModal() {
+      const modal = document.getElementById("shareModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    // Canvas 文字自動換行（置中）
+    function wrapCanvasText(ctx, text, x, y, maxWidth, lineHeight) {
+      let line = "";
+      let currentY = y;
+      for (let i = 0; i < text.length; i++) {
+        const testLine = line + text[i];
+        if (ctx.measureText(testLine).width > maxWidth && i > 0) {
+          ctx.fillText(line, x, currentY);
+          line = text[i];
+          currentY += lineHeight;
+        } else {
+          line = testLine;
+        }
+      }
+      ctx.fillText(line, x, currentY);
+    }
+
+    // Canvas 文字自動換行（靠左，回傳行數）
+    function wrapCanvasTextLeft(ctx, text, x, y, maxWidth, lineHeight, maxLines) {
+      let line = "";
+      let currentY = y;
+      let linesCount = 1;
+      for (let i = 0; i < text.length; i++) {
+        const testLine = line + text[i];
+        if (ctx.measureText(testLine).width > maxWidth && i > 0) {
+          if (linesCount >= maxLines) {
+            ctx.fillText(line.slice(0, -1) + "…", x, currentY);
+            return linesCount;
+          }
+          ctx.fillText(line, x, currentY);
+          line = text[i];
+          currentY += lineHeight;
+          linesCount++;
+        } else {
+          line = testLine;
+        }
+      }
+      ctx.fillText(line, x, currentY);
+      return linesCount;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    initApp();
+  </script>
+</body>
+</html>
